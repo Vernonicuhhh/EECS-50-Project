@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "basedpyright.analysis.typeCheckingMode": "standard",
+  "basedpyright.analysis.inlayHints.variableTypes": false,
+  "basedpyright.analysis.inlayHints.callArgumentNames": false,
+  "editor.semanticHighlighting.enabled": true
+}
