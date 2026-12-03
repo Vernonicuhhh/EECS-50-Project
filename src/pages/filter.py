@@ -12,7 +12,7 @@ from skimage.metrics import (
 )
 
 RESIZE_DIM = 300
-DOWNSCALING_FACT = 2
+DOWNSCALING_FACT = 4
 
 def calc_metrics(orig, new, label:str) -> dict:
     return {
@@ -96,7 +96,7 @@ if uploaded_img is not None:
     img = img.convert("RGB") 
     signal = img_as_float(np.array(img))
     
-    target_shape = (RESIZE_DIM, RESIZE_DIM)
+    target_shape = (signal.shape[0] // DOWNSCALING_FACT, signal.shape[1] // DOWNSCALING_FACT)
 
     signal_aa = resize__(signal, target_shape, filter=True, kernel_fn=FILTERS[filter_name])
     signal_no_aa = resize__(signal, target_shape)

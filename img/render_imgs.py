@@ -2,7 +2,7 @@ from PIL import Image
 import numpy as np
 from skimage import data
 
-size = 1024
+size = 512
 y, x = np.mgrid[0:size, 0:size] - size / 2
 
 r_squared = y**2 + x**2
@@ -31,7 +31,7 @@ star = (np.sin(36 * theta) > 0).astype(float)
 
 # white square
 square = np.zeros((size, size))
-square[256:768, 256:768] = 1.0
+square[size//4:3*size//4, size//4:3*size//4] = 1.0
 
 # skimage sample images (already uint8, 512x512 grayscale)
 camera = data.camera()
