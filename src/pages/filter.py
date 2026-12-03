@@ -2,25 +2,20 @@ import streamlit as st
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from skimage import data, img_as_float, transform
-from skimage.transform import resize
-from skimage.metrics import (
-    mean_squared_error,
-    peak_signal_noise_ratio,
-    structural_similarity,
-    normalized_root_mse
-)
+from skimage import img_as_float
+from skimage.metrics import mean_squared_error, structural_similarity
 
 RESIZE_DIM = 300
 DOWNSCALING_FACT = 4
 
-def calc_metrics(orig, new, label:str) -> dict:
+def calc_metrics(references, output, label: str) -> dict:
     return {
         'label': label,
-        'mse': mean_squared_error(orig, new),
-        'nrmse': normalized_root_mse(orig,new),
-        'psnr': peak_signal_noise_ratio(orig, new, data_range=1.0),
-        'ssim': structural_similarity(orig, new, data_range=1.0, channel_axis=-1)
+        'mse': np.mean([mean_squared_error(reference, output) for reference in references]),
+        'ssim': np.mean([
+            structural_similarity(reference, output, data_range=1.0, channel_axis=-1)
+            for reference in references
+        ])
     }
 
 def format_metrics_table(metrics_1, *args):
@@ -85,28 +80,23 @@ st.markdown("# Filter Demo")
 st.sidebar.header("Filter Demo")
 
 filter_name = st.selectbox("Anti-aliasing filter", list(FILTERS))
-
 uploaded_img = st.file_uploader("Please Upload an Image", key="img")
 
 if uploaded_img is not None:
     uploaded_img.seek(0)  # rewind so the same file re-reads on rerun
-    img = Image.open(uploaded_img)
+    img = Image.open(uploaded_img).convert("RGB")
     st.image(img, caption="Image")
 
-    img = img.convert("RGB") 
     signal = img_as_float(np.array(img))
     
     target_shape = (signal.shape[0] // DOWNSCALING_FACT, signal.shape[1] // DOWNSCALING_FACT)
 
     signal_aa = resize__(signal, target_shape, filter=True, kernel_fn=FILTERS[filter_name])
     signal_no_aa = resize__(signal, target_shape)
-
-    img_aa = transform.resize(
-        signal_aa, signal.shape, anti_aliasing=False
-    )
-    img_no_aa = transform.resize(
-        signal_no_aa, signal.shape, anti_aliasing=False
-    )
+    references = [
+        img_as_float(np.array(img.resize(target_shape[::-1], Image.LANCZOS))),
+        img_as_float(np.array(img.resize(target_shape[::-1], Image.BICUBIC))),
+    ]
 
 
     col1, col2 = st.columns(2)
@@ -120,11 +110,8 @@ if uploaded_img is not None:
         st.header("Anti-Aliasing OFF")
         st.image(signal_no_aa)
 
-    metrics = calc_metrics(signal, img_aa, "With AA")
-    no_aa_metrics = calc_metrics(signal, img_no_aa, "No AA")
+    metrics = calc_metrics(references, signal_aa, "With AA")
+    no_aa_metrics = calc_metrics(references, signal_no_aa, "No AA")
     total_metrics = format_metrics_table(metrics, no_aa_metrics)
     st.table(total_metrics)
-
-
-
-
+    st.caption("MSE and SSIM are averaged across Lanczos and bicubic reference downsampling.")
