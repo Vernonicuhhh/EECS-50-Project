@@ -92,11 +92,11 @@ if uploaded_img is not None:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.header("Antialising")
+        st.header("Anti-Aliasing ON")
         st.image(signal_aa)
 
     with col2:
-        st.header("No Antialising")
+        st.header("Anti-Aliasing OFF")
         st.image(signal_no_aa)
 
     metrics = calc_metrics(signal, img_aa, "With AA")
