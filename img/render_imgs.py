@@ -1,5 +1,6 @@
 from PIL import Image
 import numpy as np
+from skimage import data
 
 size = 1024
 y, x = np.mgrid[0:size, 0:size] - size / 2
@@ -32,9 +33,15 @@ star = (np.sin(36 * theta) > 0).astype(float)
 square = np.zeros((size, size))
 square[256:768, 256:768] = 1.0
 
+# skimage sample images (already uint8, 512x512 grayscale)
+camera = data.camera()
+brick = data.brick()
+
 
 Image.fromarray((image_circle * 255).round().astype(np.uint8)).save("zone_plate.png")
 Image.fromarray((stripes * 255).round().astype(np.uint8)).save("stripes.png")
 Image.fromarray((edge * 255).round().astype(np.uint8)).save("slanted_edge.png")
 Image.fromarray((star * 255).round().astype(np.uint8)).save("siemmens_star.png")
 Image.fromarray((square * 255).round().astype(np.uint8)).save("square.png")
+Image.fromarray(camera).save("camera.png")
+Image.fromarray(brick).save("brick.png")
